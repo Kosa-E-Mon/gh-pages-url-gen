@@ -1,0 +1,267 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{padding:1.25rem 0;display:flex;flex-direction:column;gap:1.25rem;font-family:var(--font-sans)}
+.label{font-size:13px;color:var(--color-text-secondary);font-weight:500;margin-bottom:5px}
+.sub{font-size:12px;color:var(--color-text-tertiary);margin-top:3px}
+.repo-block{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.repo-head{display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.repo-root-url{padding:7px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.root-url-text{font-family:var(--font-mono);font-size:12px;color:var(--color-text-tertiary);word-break:break-all;flex:1}
+.root-url-text.ready{color:var(--color-text-primary)}
+.btn-add{background:none;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 12px;cursor:pointer;font-size:13px;color:var(--color-text-secondary);display:flex;align-items:center;gap:5px}
+.btn-add:hover{background:var(--color-background-secondary)}
+.btn-icon{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);width:32px;height:32px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);flex-shrink:0}
+.btn-icon:hover{background:var(--color-background-secondary)}
+.btn-copy{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:3px 9px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;white-space:nowrap;flex-shrink:0}
+.btn-copy:hover{background:var(--color-background-secondary)}
+.btn-copy.ok{color:var(--color-text-success);border-color:var(--color-border-success)}
+.drop-zone{border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:1rem;text-align:center;cursor:pointer;color:var(--color-text-tertiary);font-size:13px}
+.drop-zone:hover,.drop-zone.over{background:var(--color-background-secondary)}
+.drop-zone i{font-size:22px;display:block;margin-bottom:5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{display:flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:3px 8px;font-size:12px;color:var(--color-text-secondary)}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);padding:0;line-height:1;display:flex;align-items:center}
+.btn-rm:hover{color:var(--color-text-primary)}
+.url-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;margin-bottom:5px}
+.url-card-head{padding:6px 10px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;background:var(--color-background-secondary)}
+.url-tag{font-size:11px;color:var(--color-text-tertiary)}
+.url-body{padding:8px 10px;font-family:var(--font-mono);font-size:12px;color:var(--color-text-primary);word-break:break-all}
+.repo-group{margin-bottom:10px}
+.repo-group-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.no-result{font-size:13px;color:var(--color-text-tertiary);text-align:center;padding:1.25rem 0}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary)}
+textarea{width:100%;resize:vertical;min-height:80px;font-family:var(--font-mono);font-size:13px}
+.history-section{display:flex;flex-direction:column;gap:6px}
+.history-chips{display:flex;flex-wrap:wrap;gap:5px}
+.h-chip{display:inline-flex;align-items:center;gap:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:4px 10px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;transition:background .1s}
+.h-chip:hover{background:var(--color-background-primary);border-color:var(--color-border-secondary);color:var(--color-text-primary)}
+.h-chip i.ti-clock{font-size:12px;color:var(--color-text-tertiary)}
+.h-chip-del{background:none;border:none;cursor:pointer;color:var(--color-text-tertiary);padding:0;line-height:1;display:flex;align-items:center;margin-left:2px}
+.h-chip-del:hover{color:var(--color-text-danger)}
+.generate-btn{background:none;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 16px;cursor:pointer;font-size:13px;color:var(--color-text-primary);display:flex;align-items:center;gap:6px;align-self:flex-start}
+.generate-btn:hover{background:var(--color-background-secondary)}
+.generate-btn:active{transform:scale(0.98)}
+</style>
+
+<h2 class="sr-only">GitHub Pages URL ジェネレーター</h2>
+<div class="wrap">
+
+  <div>
+    <div class="label"><i class="ti ti-brand-github" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>GitHub アカウント名</div>
+    <input type="text" id="account" placeholder="例: Kosa-E-Mon" style="width:100%" oninput="render()">
+  </div>
+
+  <div>
+    <div class="label"><i class="ti ti-folders" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>リポジトリ名（複数登録可）</div>
+    <div id="repo-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+      <button class="btn-add" onclick="addRepo()"><i class="ti ti-plus" aria-hidden="true"></i>リポジトリを追加</button>
+      <button class="btn-add" onclick="generateUrls()" id="gen-btn" style="border-style:solid;color:var(--color-text-primary)"><i class="ti ti-link" aria-hidden="true"></i>URL を生成・履歴に保存</button>
+    </div>
+  </div>
+
+  <div id="history-wrap" style="display:none">
+    <div class="label"><i class="ti ti-history" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>最近使ったリポジトリ名</div>
+    <div class="history-chips" id="history-chips"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div>
+    <div class="label"><i class="ti ti-file-text" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>ファイル名をテキストで入力</div>
+    <textarea id="filenames-text" placeholder="ファイル名を1行1つで入力（例）&#10;index.html&#10;style.css&#10;app.js" oninput="render()"></textarea>
+    <div class="sub">1行 = 1ファイル。拡張子付きで入力してください。</div>
+  </div>
+
+  <div>
+    <div class="label"><i class="ti ti-upload" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>ファイルをドロップ または クリックして選択</div>
+    <div class="drop-zone" id="drop" onclick="document.getElementById('fi').click()" ondragover="e=event;e.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="handleDrop(event)">
+      <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+      ドラッグ＆ドロップ / クリックで選択
+    </div>
+    <input type="file" id="fi" multiple style="display:none" onchange="handleFiles(this.files)">
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <hr class="divider">
+
+  <div>
+    <div class="label"><i class="ti ti-link" aria-hidden="true" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>生成された GitHub Pages URL</div>
+    <div id="results"><div class="no-result">アカウント名・リポジトリ名を入力して「URL を生成」を押してください</div></div>
+  </div>
+
+</div>
+
+<script>
+let repos=[''];
+let uploadedFiles=[];
+let history=[];
+const STORAGE_KEY='gh-pages-repo-history';
+const MAX_HISTORY=20;
+
+async function loadHistory(){
+  try{
+    const r=await window.storage.get(STORAGE_KEY);
+    if(r&&r.value){history=JSON.parse(r.value)}
+  }catch(e){history=[]}
+  renderHistory();
+}
+
+async function saveHistory(){
+  try{await window.storage.set(STORAGE_KEY,JSON.stringify(history))}catch(e){}
+}
+
+function addToHistory(name){
+  history=history.filter(h=>h!==name);
+  history.unshift(name);
+  if(history.length>MAX_HISTORY)history=history.slice(0,MAX_HISTORY);
+  saveHistory();
+  renderHistory();
+}
+
+function removeFromHistory(name){
+  history=history.filter(h=>h!==name);
+  saveHistory();
+  renderHistory();
+}
+
+function renderHistory(){
+  const wrap=document.getElementById('history-wrap');
+  const el=document.getElementById('history-chips');
+  if(history.length===0){wrap.style.display='none';return}
+  wrap.style.display='block';
+  el.innerHTML=history.map(h=>`
+    <span class="h-chip" onclick="applyHistory('${esc(h)}')">
+      <i class="ti ti-clock" aria-hidden="true"></i>
+      ${esc(h)}
+      <button class="h-chip-del" onclick="event.stopPropagation();removeFromHistory('${esc(h)}')" aria-label="履歴から削除"><i class="ti ti-x" style="font-size:11px"></i></button>
+    </span>`).join('');
+}
+
+function applyHistory(name){
+  const empty=repos.findIndex(r=>r.trim()==='');
+  if(empty>=0){repos[empty]=name}else{repos.push(name)}
+  buildRepos();
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+function addRepo(){repos.push('');buildRepos()}
+function removeRepo(i){if(repos.length===1){repos[0]='';buildRepos();return}repos.splice(i,1);buildRepos()}
+function updateRepo(i,v){repos[i]=v;render()}
+
+function buildRepos(){
+  const el=document.getElementById('repo-list');
+  el.innerHTML=repos.map((r,i)=>`
+    <div class="repo-block">
+      <div class="repo-head">
+        <input type="text" value="${esc(r)}" placeholder="例: local-walk-guide" oninput="updateRepo(${i},this.value)" style="flex:1">
+        <button class="btn-icon" onclick="removeRepo(${i})" aria-label="削除"><i class="ti ti-x" aria-hidden="true" style="font-size:15px"></i></button>
+      </div>
+      <div class="repo-root-url">
+        <span class="root-url-text" id="roottext-${i}">— リポジトリ名を入力するとルートURLが表示されます</span>
+        <button class="btn-copy" id="rootbtn-${i}" style="display:none" aria-label="ルートURLをコピー"><i class="ti ti-copy" aria-hidden="true" style="font-size:12px"></i> コピー</button>
+      </div>
+    </div>`).join('');
+  render();
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('drop').classList.remove('over');
+  handleFiles(e.dataTransfer.files);
+}
+function handleFiles(fList){
+  Array.from(fList).forEach(f=>{if(!uploadedFiles.find(x=>x.name===f.name))uploadedFiles.push(f)});
+  renderChips();render();
+}
+function removeFile(name){uploadedFiles=uploadedFiles.filter(f=>f.name!==name);renderChips();render()}
+function renderChips(){
+  document.getElementById('chips').innerHTML=uploadedFiles.map(f=>`
+    <div class="chip">
+      <i class="ti ti-file" aria-hidden="true" style="font-size:13px"></i>
+      <span>${esc(f.name)}</span>
+      <button class="btn-rm" onclick="removeFile('${esc(f.name)}')" aria-label="削除"><i class="ti ti-x" style="font-size:11px"></i></button>
+    </div>`).join('');
+}
+
+function copyUrl(btn,url){
+  navigator.clipboard.writeText(url).then(()=>{
+    btn.classList.add('ok');
+    const orig=btn.innerHTML;
+    btn.innerHTML='<i class="ti ti-check" aria-hidden="true" style="font-size:12px"></i> 済み';
+    setTimeout(()=>{btn.classList.remove('ok');btn.innerHTML=orig},1500);
+  });
+}
+
+function urlCard(filename,url,tag){
+  const id='c'+Math.random().toString(36).slice(2);
+  return `<div class="url-card">
+    <div class="url-card-head">
+      <span class="url-tag">${esc(tag)}</span>
+      <button class="btn-copy" id="${id}" onclick="copyUrl(this,'${url.replace(/\\/g,'\\\\').replace(/'/g,'\\\'')}')" aria-label="URLをコピー"><i class="ti ti-copy" aria-hidden="true" style="font-size:12px"></i> コピー</button>
+    </div>
+    <div class="url-body">${esc(url)}</div>
+  </div>`;
+}
+
+function getTextFileNames(){
+  const raw=document.getElementById('filenames-text').value||'';
+  return raw.split('\n').map(l=>l.trim()).filter(l=>l.length>0);
+}
+
+function render(){
+  const acc=(document.getElementById('account').value||'').trim();
+  repos.forEach((r,i)=>{
+    const repo=r.trim();
+    const span=document.getElementById('roottext-'+i);
+    const btn=document.getElementById('rootbtn-'+i);
+    if(!span)return;
+    if(acc&&repo){
+      const url=`https://${acc}.github.io/${repo}/`;
+      span.textContent=url;
+      span.className='root-url-text ready';
+      btn.style.display='flex';
+      btn.onclick=()=>copyUrl(btn,url);
+    }else{
+      span.textContent='— アカウント名またはリポジトリ名を入力してください';
+      span.className='root-url-text';
+      btn.style.display='none';
+    }
+  });
+}
+
+function generateUrls(){
+  const acc=(document.getElementById('account').value||'').trim();
+  const validRepos=repos.map(r=>r.trim()).filter(Boolean);
+  const el=document.getElementById('results');
+
+  if(!acc){el.innerHTML='<div class="no-result">アカウント名を入力してください</div>';return}
+  if(validRepos.length===0){el.innerHTML='<div class="no-result">リポジトリ名を1つ以上入力してください</div>';return}
+
+  validRepos.forEach(r=>addToHistory(r));
+
+  const textFiles=getTextFileNames();
+  const uploadNames=uploadedFiles.map(f=>f.name);
+  const allFiles=[...new Set([...textFiles,...uploadNames])];
+
+  if(allFiles.length===0){el.innerHTML='<div class="no-result">ファイル名を入力、またはファイルをアップロードしてください</div>';return}
+
+  let html='';
+  validRepos.forEach(repo=>{
+    const base=`https://${acc}.github.io/${repo}`;
+    html+=`<div class="repo-group">`;
+    html+=`<div class="repo-group-title"><i class="ti ti-folder" aria-hidden="true" style="font-size:13px"></i>${esc(repo)}</div>`;
+    allFiles.forEach(name=>{
+      const src=uploadNames.includes(name)?(textFiles.includes(name)?'テキスト＋アップロード':'アップロード'):'テキスト入力';
+      html+=urlCard(name,`${base}/${name}`,`${esc(repo)} / ${esc(name)}  [${src}]`);
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+loadHistory();
+buildRepos();
+</script>
